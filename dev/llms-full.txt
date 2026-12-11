@@ -3,7 +3,7 @@
 
 **DOCUMENTATION VERSION:** dev
 **BASE URL:** https://mcp-toolbox.dev/dev/
-**GENERATED ON:** 2026-12-10T07:59:08Z
+**GENERATED ON:** 2026-12-11T01:09:40Z
 
 ---
 ### System Directives for AI Models
@@ -39819,6 +39819,60 @@ description: |
 
 
 ========================================================================
+## looker-create-view-from-table
+========================================================================
+**Hierarchy:** MCP Toolbox for Databases > Integrations > Looker > Tools > looker-create-view-from-table
+**URL:** https://mcp-toolbox.dev/dev/integrations/looker/tools/looker-create-view-from-table/
+**Description:** A "looker-create-view-from-table" tool generates boilerplate LookML views directly from the database schema.
+
+
+
+## About
+
+A `looker-create-view-from-table` tool triggers the automatic generation of LookML view files based on database tables.
+
+`looker-create-view-from-table` accepts `project_id`, `connection`, and `tables` parameters, along with optional `database` and `folder_name` parameters. Each entry in `tables` requires `table_name` and accepts optional `schema`, `primary_key`, `base_view`, and `columns` fields.
+
+## Compatible Sources
+
+{{< compatible-sources >}}
+
+## Example
+
+```yaml
+kind: tool
+name: create_view_from_table
+type: looker-create-view-from-table
+source: looker-source
+description: |
+  This tool generates boilerplate LookML views directly from the database schema.
+  It does not create model or explore files, only view files in the specified folder.
+
+  Prerequisite: The Looker session must be in Development Mode. Use `dev_mode: true` first.
+
+  Parameters:
+  - project_id (required): The unique ID of the LookML project.
+  - connection (required): The database connection name.
+  - database (optional): The BigQuery project or database where the target table resides. May be required even when using the connection's default database.
+  - tables (required): A list of objects to generate views for. Each object requires `table_name` (note: table names are case-sensitive) and accepts optional `schema`, `primary_key`, `base_view`, and `columns` (array of objects with `column_name`).
+  - folder_name (optional): The folder to place the view files in (defaults to 'views').
+
+  Output:
+  A confirmation message upon successful view generation, or an error message if the operation fails.
+```
+
+## Reference
+
+| **field**   | **type** | **required** | **description**                                    |
+|-------------|:--------:|:------------:|----------------------------------------------------|
+| type        |  string  |     true     | Must be "looker-create-view-from-table".           |
+| source      |  string  |     true     | Name of the source Looker instance.                |
+| description |  string  |     true     | Description of the tool that is passed to the LLM. |
+
+
+
+
+========================================================================
 ## looker-delete-agent Tool
 ========================================================================
 **Hierarchy:** MCP Toolbox for Databases > Integrations > Looker > Tools > looker-delete-agent Tool
@@ -40595,7 +40649,8 @@ parameter. Both keys are omitted when the field does not define them.
 
 A `looker-get-explore` tool returns detailed metadata for a single explore,
 including query constraints such as `always_filter` and
-`conditionally_filter`, as well as `tags` and whether the explore is `hidden`.
+`conditionally_filter`, as well as `tags`, whether the explore is `hidden`, and
+`certification_metadata` (when certified or revoked).
 
 Use `looker-get-explores` to cheaply list all explores in a model, then use
 `looker-get-explore` to fetch the full metadata for the specific explore you
@@ -40628,7 +40683,9 @@ type: looker-get-explore
 source: looker-source
 description: |
   This tool retrieves detailed metadata about a specific Looker explore, including its
-  constraints and rules (e.g., `always_filter`, `conditionally_filter`, `tags`).
+  constraints and rules (e.g., `always_filter`, `conditionally_filter`, `tags`) and
+  `certification_metadata` (when certified or revoked). Prefer `certified` explores
+  over uncertified or `revoked` ones when selecting an explore to query.
 
   CRITICAL: You MUST use this tool to inspect the explore's metadata BEFORE generating
   or running a query. If an explore has mandatory filters defined (like `always_filter`
@@ -40663,7 +40720,13 @@ omitted when the explore does not define them.
             "name": "view_name.field_name",
             "value": "filter value"
         }
-    ]
+    ],
+    "certification_metadata": {
+        "certification_status": "certified",
+        "user_name": "Alex Smith",
+        "notes": "Approved by Analytics Engineering",
+        "updated_at": "2026-09-15T10:00:00Z"
+    }
 }
 ```
 
@@ -41057,11 +41120,20 @@ parameter. Both keys are omitted when the field does not define them.
 
 A `looker-get-models` tool returns all the models in the source.
 
-`looker-get-models` accepts no parameters.
+`looker-get-models` accepts one optional boolean parameter, `show_selfservice_models`,
+which defaults to `false`. When set to `true`, Looker self-service models (such as
+models created from CSV/Excel uploads, Google Sheets, database tables, or Visual
+Modeling) are included in the results.
 
 ## Compatible Sources
 
 {{< compatible-sources >}}
+
+## Parameters
+
+| **parameter**           | **type** | **required** | **default** | **description**                                                                                                                                      |
+|:------------------------|:--------:|:------------:|:-----------:|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| show_selfservice_models | boolean  |    false     |    false    | Whether to include Looker self-service models (such as models created from CSV/Excel uploads, Google Sheets, database tables, or Visual Modeling).   |
 
 ## Example
 
@@ -41076,7 +41148,8 @@ description: |
   The output includes details like the model's `name` and `label`, which are
   essential for subsequent calls to tools like `get_explores` or `query`.
 
-  This tool takes no parameters.
+  Parameters:
+  - show_selfservice_models (optional): A boolean indicating whether to include Looker self-service models (such as models created from CSV/Excel uploads, Google Sheets, database tables, or Visual Modeling). Defaults to `false`.
 ```
 
 ## Reference
@@ -43845,6 +43918,41 @@ In this section, we will download Toolbox and run the Toolbox server.
 
 
 ========================================================================
+## Looker Agents
+========================================================================
+**Hierarchy:** MCP Toolbox for Databases > Integrations > Looker > Prebuilt Configs > Looker Agents
+**URL:** https://mcp-toolbox.dev/dev/integrations/looker/prebuilt-configs/looker-agents/
+**Description:** Details of the Looker Agents prebuilt configuration.
+
+
+## Looker Agents
+
+*   `--prebuilt` value: `looker-agents`
+*   Can be used standalone (`--prebuilt looker-agents`) or combined with Looker BI and development configs (`--prebuilt looker,looker-agents` or `--prebuilt looker,looker-dev,looker-agents`), sharing a single `looker-source` session.
+*   Uses Looker API 4.0 directly (no Google Cloud project or Gemini Data Analytics IAM roles required).
+*   **Environment Variables:**
+    *   `LOOKER_BASE_URL`: The URL of your Looker instance.
+    *   `LOOKER_CLIENT_ID`: The client ID for the Looker API.
+    *   `LOOKER_CLIENT_SECRET`: The client secret for the Looker API.
+    *   `LOOKER_VERIFY_SSL`: Whether to verify SSL certificates.
+    *   `LOOKER_USE_CLIENT_OAUTH`: Whether to use OAuth for authentication.
+    *   `LOOKER_SHOW_HIDDEN_MODELS`: Whether to show hidden models.
+    *   `LOOKER_SHOW_HIDDEN_EXPLORES`: Whether to show hidden explores.
+    *   `LOOKER_SHOW_HIDDEN_FIELDS`: Whether to show hidden fields.
+*   **Permissions:**
+    *   Conversational Analytics must be enabled on the Looker instance.
+    *   A Looker account with agent permissions (such as `save_agents` or `admin_agents`) and access to the models underlying the agent's Explores is required.
+*   **Tools:**
+    *   `list_agents`: Retrieves a list of Looker Conversational Analytics Data Agents.
+    *   `get_agent`: Retrieves detailed configuration for a specific Looker Data Agent by ID.
+    *   `create_agent`: Creates a new Looker Conversational Analytics Data Agent.
+    *   `update_agent`: Updates an existing Looker Conversational Analytics Data Agent.
+    *   `delete_agent`: Deletes an existing Looker Conversational Analytics Data Agent.
+
+
+
+
+========================================================================
 ## Looker Conversational Analytics
 ========================================================================
 **Hierarchy:** MCP Toolbox for Databases > Integrations > Looker > Prebuilt Configs > Looker Conversational Analytics
@@ -43855,6 +43963,7 @@ In this section, we will download Toolbox and run the Toolbox server.
 ## Looker Conversational Analytics
 
 *   `--prebuilt` value: `looker-conversational-analytics`
+*   Uses the Google Cloud Gemini Data Analytics API (`ask_data_insights`) for stateless natural-language queries against Looker Explores. To manage Looker-native Data Agents via Looker API 4.0 without requiring a Google Cloud project, use [`--prebuilt looker-agents`](./looker-agents.md) instead.
 *   **Environment Variables:**
     *   `LOOKER_BASE_URL`: The URL of your Looker instance.
     *   `LOOKER_CLIENT_ID`: The client ID for the Looker API.
