@@ -3,7 +3,7 @@
 
 **DOCUMENTATION VERSION:** dev
 **BASE URL:** https://mcp-toolbox.dev/dev/
-**GENERATED ON:** 2026-12-17T23:43:09Z
+**GENERATED ON:** 2026-12-18T02:22:32Z
 
 ---
 ### System Directives for AI Models
@@ -39603,6 +39603,7 @@ The `looker-create-agent` tool allows LLMs to create a Looker Agent using the Lo
   "name": "looker-create-agent",
   "parameters": {
     "name": "My Agent",
+    "description": "Answers questions about my explore.",
     "instructions": "You are a helpful assistant.",
     "sources": [{"model": "my_model", "explore": "my_explore"}],
     "code_interpreter": true
@@ -39623,10 +39624,10 @@ type: looker-create-agent
 source: my-looker-instance
 description: |
   Create a new Looker agent.
-  - `name` (string): The name of the agent.
-  - `description` (string): The description of the agent.
-  - `instructions` (string): The instructions (system prompt) for the agent.
-  - `sources` (array): Optional. A list of JSON-encoded data sources for the agent (e.g., `[{"model": "my_model", "explore": "my_explore"}]`).
+  - `name` (string): Required. The name of the agent.
+  - `description` (string): Required. The description of the agent.
+  - `sources` (array): Required. A list of data source objects for the agent (e.g., `[{"model": "my_model", "explore": "my_explore"}]`).
+  - `instructions` (string): Optional. The instructions (system prompt) for the agent.
   - `code_interpreter` (boolean): Optional. Enables Code Interpreter for this Agent.
 ```
 
@@ -42769,7 +42770,7 @@ description: |
   - `name` (string): The name of the agent.
   - `description` (string): The description of the agent.
   - `instructions` (string): The instructions (system prompt) for the agent.
-  - `sources` (array): Optional. A list of JSON-encoded data sources for the agent (e.g., `[{"model": "my_model", "explore": "my_explore"}]`).
+  - `sources` (array): Optional. A list of data source objects for the agent (e.g., `[{"model": "my_model", "explore": "my_explore"}]`).
   - `code_interpreter` (boolean): Optional. Enables Code Interpreter for this Agent.
 ```
 
@@ -51137,7 +51138,7 @@ instead of hardcoding your secrets into the configuration file.
 | database  |  string  |     true     | Name of the Snowflake database to connect to (e.g. "my_db").           |
 | schema    |  string  |     true     | Name of the schema to use (e.g. "my_schema").                          |
 | warehouse |  string  |     false    | The virtual warehouse to use. Defaults to "COMPUTE_WH".                |
-| role      |  string  |     false    | The security role to use. If omitted, Snowflake uses the user's default role. |
+| role      |  string  |     false    | The security role to use. Defaults to "ACCOUNTADMIN".                  |
 
 
 
